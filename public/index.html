@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Adda Pro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff}
+header{padding:24px 18px;background:linear-gradient(120deg,#512da8,#1565c0)}h1{margin:0 0 8px}
+main{max-width:900px;margin:auto;padding:18px}.panel{background:#1d293b;padding:18px;border-radius:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.game{background:#29384e;padding:16px;border-radius:10px}
+button{background:#ffca28;color:#222;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+input{padding:12px;border-radius:8px;border:0;width:100%;margin:8px 0;color:#222}
+small{color:#c4d0df}.status{color:#9ee7a2}
+</style></head><body>
+<header><h1>🎮 Game Adda Pro</h1><div>खेलें • सीखें • दोस्तों को आमंत्रित करें</div></header>
+<main>
+<div class="panel"><h2>लोकप्रिय गेम</h2><div class="grid" id="games"></div><small>यह शुरुआती कैटलॉग डेमो है; सभी गेम अभी पूर्ण रूप से playable या multiplayer नहीं हैं।</small></div>
+<div class="panel"><h2>अपना अकाउंट बनाएँ</h2><form id="reg"><input id="email" type="email" placeholder="आपका ईमेल" required><input id="ref" placeholder="Referral code (वैकल्पिक)"><button>Register</button></form><p id="result"></p></div>
+<div class="panel"><h2>सर्वर स्थिति</h2><p id="health">जाँच हो रही है…</p><button onclick="checkHealth()">फिर से जाँचें</button></div>
+<div class="panel"><h2>प्रीमियम</h2><p>भविष्य में विज्ञापन-मुक्त अनुभव और अतिरिक्त डिजिटल सुविधाओं के लिए वैकल्पिक सदस्यता जोड़ी जा सकती है। अभी भुगतान सक्रिय नहीं है।</p></div>
+<p><small>यह starter/demo है। सार्वजनिक लॉन्च से पहले सुरक्षित लॉगिन, गोपनीयता नीति, नियम, भुगतान अनुपालन और सुरक्षा परीक्षण आवश्यक हैं। गेम में दाँव, जमा राशि या नकद जीत/निकासी की सुविधा शामिल नहीं है।</small></p>
+</main>
+<script>
+const games=["Ludo","Carrom","Chess","Quiz","Sudoku","Word Puzzle","Memory Match","Snake","Tic Tac Toe","Racing Demo","Puzzle","Number Game"];
+document.getElementById("games").innerHTML=games.map(g=>`<div class="game">🎯 ${g}</div>`).join("");
+async function checkHealth(){try{let r=await fetch("/api/health");let d=await r.json();document.getElementById("health").textContent=d.ok?"Online API: OK | Database: "+d.database:"Server unavailable"}catch{document.getElementById("health").textContent="Server से संपर्क नहीं हो पाया"}}
+checkHealth();
+document.getElementById("reg").addEventListener("submit",async e=>{e.preventDefault();let out=document.getElementById("result");out.textContent="कृपया प्रतीक्षा करें…";try{let r=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value,ref:document.getElementById("ref").value})});let d=await r.json();out.textContent=r.ok?`अकाउंट बना। Referral code: ${d.user.referral_code}`:(d.error||"Registration नहीं हो पाया");}catch{out.textContent="Server उपलब्ध नहीं है। पहले deployment करें।"}});
+</script></body></html>
